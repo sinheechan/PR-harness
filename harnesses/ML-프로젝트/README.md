@@ -58,33 +58,44 @@
 
 ## 작업 플로우 (이 순서대로만 진행. 산출물이 없거나 통과 조건을 못 채우면 다음 단계로 가지 않고 이유를 알린다)
 1. S0 목적·의도 → 산출물 docs/00_purpose.md
+   검증 명령: python3 scripts/harness_checks.py S0
 2. S1 도메인 분석 → 산출물 docs/01_domain.md
+   검증 명령: python3 scripts/harness_checks.py S1
    - 스킬 shc-deep-research: 논문·공식 문서를 우선 출처로. 결과는 01_domain.md의 가정·함정 표에 '조심할 단계' 열을 붙여 정리.
 3. S2 데이터 카탈로그 → 산출물 data/catalog.yaml
+   검증 명령: python3 scripts/harness_checks.py S2
 4. S3 데이터 품질 → 산출물 reports/quality_report.md
+   검증 명령: python3 scripts/harness_checks.py S3
 5. S4 평가 설계 → 산출물 docs/04_eval.md
+   검증 명령: python3 scripts/harness_checks.py S4
 6. S5 전처리·피처 → 산출물 src/features/
+   검증 명령: python3 scripts/harness_checks.py S5
    - 스킬 shc-ponytail: 전처리는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. scaler·encoder fit은 train에서만.
      통과 조건: 기능상에 문제가 없는지 검증 후 없으면 통과
 7. S6 모델 학습 → 산출물 experiments/log.csv
+   검증 명령: python3 scripts/harness_checks.py S6
    - 스킬 shc-ponytail: 기본 동작
      통과 조건: 기능상에 문제가 없는지 검증 후 없으면 통과
 8. S7 결과·오류 분석 → 산출물 reports/model_report.md
+   검증 명령: python3 scripts/harness_checks.py S7
    - 스킬 shc-visualize: 숫자는 리포트 스크립트가 낸 값만 쓴다. 베이스라인 대비와 구간별 성능을 함께 보인다.
    - 스킬 shc-human: 모델 카드를 사람이 쓴 말투로. 수치·한계는 바꾸지 않는다.
 9. S8 서빙·UI·배포 → 산출물 serve/
+   검증 명령: python3 scripts/harness_checks.py S8
    - 스킬 shc-design-demo: 대시보드·서빙 화면 색상 템플릿 추천.
    - 스킬 shc-ponytail: 기본 동작
      통과 조건: 기능상에 문제가 없는지 검증 후 없으면 통과
 10. S9 운영 모니터링 → 산출물 monitoring/
+   검증 명령: python3 scripts/harness_checks.py S9
 11. S10 회고 → 산출물 docs/10_retro.md
+   검증 명령: python3 scripts/harness_checks.py S10
    - 스킬 shc-human: 회고 문서를 사람이 쓴 말투로.
 
 ## 연결
 - PRD: 없음
 - 스킬: [shc-deep-research](../../skills/shc-deep-research/), [shc-design-demo](../../skills/shc-design-demo/), [shc-human](../../skills/shc-human/), [shc-ponytail](../../skills/shc-ponytail/), [shc-visualize](../../skills/shc-visualize/)
 - 프롬프트: [하네스 실행 순서](../../prompts/%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C/), [하네스 실행 결과](../../prompts/%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EA%B2%B0%EA%B3%BC/), [코드는 shc-ponytail](../../prompts/%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/)
-- 상태: 초안 · 수정 2026-12-10 15:30
+- 상태: 초안 · 수정 2026-12-10 22:58
 
 ## 오류 기록
 

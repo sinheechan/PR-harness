@@ -4,7 +4,8 @@
     {
       "out": "docs/00_purpose.md",
       "skills": [],
-      "stage": "S0"
+      "stage": "S0",
+      "check": "python3 scripts/harness_checks.py S0"
     },
     {
       "out": "docs/01_domain.md",
@@ -14,22 +15,26 @@
           "name": "shc-deep-research"
         }
       ],
-      "stage": "S1"
+      "stage": "S1",
+      "check": "python3 scripts/harness_checks.py S1"
     },
     {
       "out": "data/catalog.yaml",
       "skills": [],
-      "stage": "S2"
+      "stage": "S2",
+      "check": "python3 scripts/harness_checks.py S2"
     },
     {
       "out": "reports/quality_report.md",
       "skills": [],
-      "stage": "S3"
+      "stage": "S3",
+      "check": "python3 scripts/harness_checks.py S3"
     },
     {
       "out": "docs/04_eval.md",
       "skills": [],
-      "stage": "S4"
+      "stage": "S4",
+      "check": "python3 scripts/harness_checks.py S4"
     },
     {
       "out": "src/features/",
@@ -39,7 +44,8 @@
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S5"
+      "stage": "S5",
+      "check": "python3 scripts/harness_checks.py S5"
     },
     {
       "out": "experiments/log.csv",
@@ -49,7 +55,8 @@
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S6"
+      "stage": "S6",
+      "check": "python3 scripts/harness_checks.py S6"
     },
     {
       "out": "reports/model_report.md",
@@ -63,7 +70,8 @@
           "name": "shc-human"
         }
       ],
-      "stage": "S7"
+      "stage": "S7",
+      "check": "python3 scripts/harness_checks.py S7"
     },
     {
       "out": "serve/",
@@ -77,12 +85,14 @@
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S8"
+      "stage": "S8",
+      "check": "python3 scripts/harness_checks.py S8"
     },
     {
       "out": "monitoring/",
       "skills": [],
-      "stage": "S9"
+      "stage": "S9",
+      "check": "python3 scripts/harness_checks.py S9"
     },
     {
       "out": "docs/10_retro.md",
@@ -92,7 +102,8 @@
           "name": "shc-human"
         }
       ],
-      "stage": "S10"
+      "stage": "S10",
+      "check": "python3 scripts/harness_checks.py S10"
     }
   ],
   "folders": [
@@ -130,5 +141,5 @@
     }
   ],
   "status": "초안",
-  "updated": "2026-12-10 15:30"
+  "updated": "2026-12-10 22:58"
 }
