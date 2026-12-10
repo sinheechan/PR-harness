@@ -1,0 +1,134 @@
+{
+  "desc": "분석·ML 프로젝트를 S0~S10 표준 플로우로 진행 (pro_review)",
+  "flow": [
+    {
+      "out": "docs/00_purpose.md",
+      "skills": [],
+      "stage": "S0"
+    },
+    {
+      "out": "docs/01_domain.md",
+      "skills": [
+        {
+          "inject": "논문·공식 문서를 우선 출처로. 결과는 01_domain.md의 가정·함정 표에 '조심할 단계' 열을 붙여 정리.",
+          "name": "shc-deep-research"
+        }
+      ],
+      "stage": "S1"
+    },
+    {
+      "out": "data/catalog.yaml",
+      "skills": [],
+      "stage": "S2"
+    },
+    {
+      "out": "reports/quality_report.md",
+      "skills": [],
+      "stage": "S3"
+    },
+    {
+      "out": "docs/04_eval.md",
+      "skills": [],
+      "stage": "S4"
+    },
+    {
+      "out": "src/features/",
+      "skills": [
+        {
+          "inject": "전처리는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. scaler·encoder fit은 train에서만.",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S5"
+    },
+    {
+      "out": "experiments/log.csv",
+      "skills": [
+        {
+          "inject": "",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S6"
+    },
+    {
+      "out": "reports/model_report.md",
+      "skills": [
+        {
+          "inject": "숫자는 리포트 스크립트가 낸 값만 쓴다. 베이스라인 대비와 구간별 성능을 함께 보인다.",
+          "name": "shc-visualize"
+        },
+        {
+          "inject": "모델 카드를 사람이 쓴 말투로. 수치·한계는 바꾸지 않는다.",
+          "name": "shc-human"
+        }
+      ],
+      "stage": "S7"
+    },
+    {
+      "out": "serve/",
+      "skills": [
+        {
+          "inject": "대시보드·서빙 화면 색상 템플릿 추천.",
+          "name": "shc-design-demo"
+        },
+        {
+          "inject": "",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S8"
+    },
+    {
+      "out": "monitoring/",
+      "skills": [],
+      "stage": "S9"
+    },
+    {
+      "out": "docs/10_retro.md",
+      "skills": [
+        {
+          "inject": "회고 문서를 사람이 쓴 말투로.",
+          "name": "shc-human"
+        }
+      ],
+      "stage": "S10"
+    }
+  ],
+  "folders": [
+    "docs",
+    "data",
+    "data/raw",
+    "data/splits",
+    "src",
+    "src/quality",
+    "src/eval",
+    "src/features",
+    "src/train",
+    "configs",
+    "experiments",
+    "reports",
+    "serve",
+    "monitoring",
+    "phases"
+  ],
+  "id": "h-ml",
+  "name": "ML 프로젝트",
+  "rules": [
+    {
+      "name": "공통 규칙",
+      "text": "단계 산출물이 없으면 다음 단계로 가지 않는다.\n평가 지표·데이터 분할은 S4 통과 뒤 사람 확인 없이 바꾸지 않는다.\n모르는 수치는 지어내지 않고 '확인 안 됨'으로 둔다.\n폐쇄망 저장소의 코드·데이터는 외부 API로 보내지 않는다."
+    },
+    {
+      "ref": "tp-run-order"
+    },
+    {
+      "ref": "tp-run-report"
+    },
+    {
+      "ref": "tp-ponytail"
+    }
+  ],
+  "status": "초안",
+  "updated": "2026-12-10 15:30"
+}
