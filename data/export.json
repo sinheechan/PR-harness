@@ -2,7 +2,7 @@
   "harnesses": [
     {
       "created": "2026-12-11 00:05",
-      "desc": "표 데이터 분석·예측 프로젝트 기본형 (6단계, S1·S3·S4·S5·S6·S7). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
+      "desc": "표 데이터 분석·예측 프로젝트 기본형 (7단계, S1·S3·S4·S5·S6·S7·S11). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
       "doc": "dc-std-da",
       "flow": [
         {
@@ -81,11 +81,17 @@
             }
           ],
           "stage": "S7"
+        },
+        {
+          "check": "python3 scripts/make_report.py && python3 scripts/harness_checks.py S11",
+          "out": "pip_result/S11/report.html",
+          "skills": [],
+          "stage": "S11"
         }
       ],
       "folders": [],
       "id": "h-da-std",
-      "name": "데이터 분석 표준",
+      "name": "타이타닉_생존자예측",
       "rules": [
         {
           "name": "공통 규칙",
@@ -99,7 +105,7 @@
         }
       ],
       "status": "사용 중",
-      "updated": "2026-12-11 09:20"
+      "updated": "2026-12-11 17:40"
     },
     {
       "desc": "분석·ML 프로젝트를 S1~S10 표준 플로우로 진행 (pro_review). 단계마다 주 산출물·증빙·핵심 체크는 단계별 검수표를 따른다",
@@ -221,6 +227,12 @@
             }
           ],
           "stage": "S10"
+        },
+        {
+          "check": "python3 scripts/make_report.py && python3 scripts/harness_checks.py S11",
+          "out": "pip_result/S11/report.html",
+          "skills": [],
+          "stage": "S11"
         }
       ],
       "folders": [
@@ -257,7 +269,7 @@
         }
       ],
       "status": "초안",
-      "updated": "2026-12-11 09:20"
+      "updated": "2026-12-11 17:40"
     }
   ],
   "skills": [
@@ -405,6 +417,28 @@
       "status": "규칙화",
       "type": "요청 의도와 다른 구조",
       "updated": "2026-12-09 17:30"
+    },
+    {
+      "at": "2026-12-11 17:40",
+      "cat": "환경",
+      "fix": "백업을 메모리에 두도록 harness_checks.py 수정 (shc-harness 재패키징)",
+      "hid": "h-da-std",
+      "id": "er-20261211-1740",
+      "skill": "",
+      "stage": "S7",
+      "status": "열림",
+      "text": "PermissionError: Operation not permitted: pip_result/S6/metrics.json.bak (check_metrics가 백업 파일을 지우려다 삭제가 막힌 폴더에서 죽음)"
+    },
+    {
+      "at": "2026-12-11 17:41",
+      "cat": "구조",
+      "fix": "SPEC S3 '같이 낼 것'에 schema.json 추가 (shc-harness 재패키징)",
+      "hid": "h-da-std",
+      "id": "er-20261211-1741",
+      "skill": "",
+      "stage": "S3",
+      "status": "열림",
+      "text": "S3 Phase md 검수표에 필수 설정 pip_result/S3/schema.json이 빠져 있음 (기본 검사는 요구)"
     }
   ]
 }

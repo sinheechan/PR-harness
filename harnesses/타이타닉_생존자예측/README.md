@@ -1,5 +1,5 @@
-# 하네스: 데이터 분석 표준
-표 데이터 분석·예측 프로젝트 기본형 (6단계, S1·S3·S4·S5·S6·S7). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준
+# 하네스: 타이타닉_생존자예측
+표 데이터 분석·예측 프로젝트 기본형 (7단계, S1·S3·S4·S5·S6·S7·S11). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준
 
 ## PRD (프로젝트의 docs/PRD.md로 둔다)
 ### PRD: [표준] 데이터 분석
@@ -84,6 +84,8 @@
    - 스킬 pr-model-report: 기본 동작
      통과 조건: 리포트 숫자 = metrics.json / 베이스라인 대비·구간별 성능·오류 사례 5개·한계 섹션 있음
    - 스킬 shc-human: 문장만 다듬고 수치·한계는 그대로
+7. S11 보고서 작성 → 산출물 pip_result/S11/report.html
+   검증 명령: python3 scripts/make_report.py && python3 scripts/harness_checks.py S11
 
 ## 쓰지 않는 단계
 S0 목적·의도, S2 데이터 카탈로그, S8 서빙·UI·배포, S9 운영 모니터링, S10 회고
@@ -92,8 +94,11 @@ S0 목적·의도, S2 데이터 카탈로그, S8 서빙·UI·배포, S9 운영 �
 - PRD: [[표준] 데이터 분석](../../docs/%ED%91%9C%EC%A4%80-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%B6%84%EC%84%9D/)
 - 스킬: [pr-eval-design](../../skills/pr-eval-design/), [pr-model-report](../../skills/pr-model-report/), [shc-deep-research](../../skills/shc-deep-research/), [shc-human](../../skills/shc-human/), [shc-ponytail](../../skills/shc-ponytail/)
 - 프롬프트: [하네스 실행 (순서·결과)](../../prompts/%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C%EA%B2%B0%EA%B3%BC/), [코드는 shc-ponytail](../../prompts/%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/)
-- 상태: 사용 중 · 수정 2026-12-11 09:20
+- 상태: 사용 중 · 수정 2026-12-11 17:40
 
 ## 오류 기록
 
-(없음)
+| 날짜 | 상태 | 범주 | 단계 | 내용 | 승격 |
+|---|---|---|---|---|---|
+| 2026-12-11 17:41 | 열림 | 구조 | S3 | S3 Phase md 검수표에 필수 설정 pip_result/S3/schema.json이 빠져 있음 (기본 검사는 요구) | : SPEC S3 '같이 낼 것'에 schema.json 추가 (shc-harness 재패키징) |
+| 2026-12-11 17:40 | 열림 | 환경 | S7 | PermissionError: Operation not permitted: pip_result/S6/metrics.json.bak (check_metrics가 백업 파일을 지우려다 삭제가 막힌 폴더에서 죽음) | : 백업을 메모리에 두도록 harness_checks.py 수정 (shc-harness 재패키징) |

@@ -83,6 +83,8 @@
 10. S10 회고 → 산출물 pip_result/S10/10_retro.md
    검증 명령: python3 scripts/harness_checks.py S10
    - 스킬 shc-human: 회고 문서를 사람이 쓴 말투로. S1 목표 대비 실제 숫자, 다음 액션은 담당·기한(날짜). 결정 로그는 pip_result/S10/decisions.md.
+11. S11 보고서 작성 → 산출물 pip_result/S11/report.html
+   검증 명령: python3 scripts/make_report.py && python3 scripts/harness_checks.py S11
 
 ## 쓰지 않는 단계
 S0 목적·의도
@@ -91,7 +93,7 @@ S0 목적·의도
 - PRD: 없음
 - 스킬: [pr-eval-design](../../skills/pr-eval-design/), [pr-model-report](../../skills/pr-model-report/), [shc-deep-research](../../skills/shc-deep-research/), [shc-design-demo](../../skills/shc-design-demo/), [shc-human](../../skills/shc-human/), [shc-ponytail](../../skills/shc-ponytail/)
 - 프롬프트: [하네스 실행 (순서·결과)](../../prompts/%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C%EA%B2%B0%EA%B3%BC/), [코드는 shc-ponytail](../../prompts/%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/)
-- 상태: 초안 · 수정 2026-12-11 09:20
+- 상태: 초안 · 수정 2026-12-11 17:40
 
 ## 오류 기록
 

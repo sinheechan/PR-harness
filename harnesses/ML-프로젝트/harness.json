@@ -118,6 +118,12 @@
         }
       ],
       "stage": "S10"
+    },
+    {
+      "check": "python3 scripts/make_report.py && python3 scripts/harness_checks.py S11",
+      "out": "pip_result/S11/report.html",
+      "skills": [],
+      "stage": "S11"
     }
   ],
   "folders": [
@@ -154,5 +160,5 @@
     }
   ],
   "status": "초안",
-  "updated": "2026-12-11 09:20"
+  "updated": "2026-12-11 17:40"
 }

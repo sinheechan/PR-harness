@@ -1,6 +1,6 @@
 {
   "created": "2026-12-11 00:05",
-  "desc": "표 데이터 분석·예측 프로젝트 기본형 (6단계, S1·S3·S4·S5·S6·S7). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
+  "desc": "표 데이터 분석·예측 프로젝트 기본형 (7단계, S1·S3·S4·S5·S6·S7·S11). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
   "doc": "dc-std-da",
   "flow": [
     {
@@ -79,11 +79,17 @@
         }
       ],
       "stage": "S7"
+    },
+    {
+      "check": "python3 scripts/make_report.py && python3 scripts/harness_checks.py S11",
+      "out": "pip_result/S11/report.html",
+      "skills": [],
+      "stage": "S11"
     }
   ],
   "folders": [],
   "id": "h-da-std",
-  "name": "데이터 분석 표준",
+  "name": "타이타닉_생존자예측",
   "rules": [
     {
       "name": "공통 규칙",
@@ -97,5 +103,5 @@
     }
   ],
   "status": "사용 중",
-  "updated": "2026-12-11 09:20"
+  "updated": "2026-12-11 17:40"
 }

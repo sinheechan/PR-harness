@@ -2,7 +2,7 @@
 
 - 분류: 코딩
 - 메모: 모든 코드 작성에 적용
-- 쓰는 하네스: [ML 프로젝트](../../harnesses/ML-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/), [데이터 분석 표준](../../harnesses/%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%B6%84%EC%84%9D-%ED%91%9C%EC%A4%80/)
+- 쓰는 하네스: [ML 프로젝트](../../harnesses/ML-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/), [타이타닉_생존자예측](../../harnesses/%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89_%EC%83%9D%EC%A1%B4%EC%9E%90%EC%98%88%EC%B8%A1/)
 
 ## 규칙 내용
 
