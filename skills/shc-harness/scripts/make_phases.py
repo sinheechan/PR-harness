@@ -19,7 +19,10 @@ import shutil
 import sys
 import time
 
-STN = {"S0": "목적·의도", "S1": "도메인 분석", "S2": "데이터 카탈로그", "S3": "데이터 품질", "S4": "평가 설계",
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness_checks  # noqa: E402  같은 폴더의 단계 검수표
+
+STN = {"S0": "목적·의도(→S1)", "S1": "도메인 분석", "S2": "데이터 카탈로그", "S3": "데이터 품질", "S4": "평가 설계",
        "S5": "전처리·피처", "S6": "모델 학습", "S7": "결과·오류 분석", "S8": "서빙·UI·배포", "S9": "운영 모니터링", "S10": "회고"}
 MARK = "<!-- shc-harness: 관리실 DOCS에서 만든 파일. 고치려면 관리실에서 고친다 -->"
 DOCF = [("goal", "목표"), ("features", "핵심기능"), ("exclude", "제외사항")]
@@ -105,7 +108,10 @@ def main():
                        "out": f.get("out", ""), "check": f.get("check", ""), "skills": skills})
     if not phases:
         sys.exit("하네스에 작업 플로우가 없어요")
-    plan = {"task": task, "harness": h.get("name"), "prd": doc.get("name") if doc else None,
+    for p in phases:  # 단계별 결과 폴더 pip_result/S번호 (검증 명령이 같이 보는 단계도)
+        for st in {p["stage"], *re.findall(r"harness_checks\.py (S\d+)", p["check"] or "")}:
+            os.makedirs(os.path.join(root, harness_checks.RES, st), exist_ok=True)
+    plan = {"task": task, "harness": h.get("name"), "harness_version": b.get("version"), "prd": doc.get("name") if doc else None,
             "created": time.strftime("%Y-%m-%d %H:%M:%S"), "folders": folders, "phases": phases}
     if os.path.isdir(base) and force:
         for n in os.listdir(base):
@@ -120,6 +126,7 @@ def main():
             for k in p["skills"]:
                 lines.append(f"- {k['name']}: {k['inject'] or '기본 동작'}" + (f"\n  - 통과 조건: {' / '.join(k['pass'].splitlines())}" if k["pass"] else ""))
             lines.append("")
+        lines += harness_checks.phase_spec_md(p["stage"])
         lines += ["## 계획", "(Phase를 시작하기 전에 Claude가 채운다)", "", "## 결과", "(execute.py check 결과를 붙인다)", ""]
         write(os.path.join(base, f"phase-{p['n']:02d}-{p['stage']}.md"), "\n".join(lines))
     made.append(f"phases/{task}/ (Phase {len(phases)}개)")

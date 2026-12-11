@@ -6,7 +6,8 @@
   python3 scripts/execute.py 작업명 check all  모든 Phase 다시 검증
   python3 scripts/execute.py 작업명 report     결과 보고 출력 (--json: 관리실 실행 기록용 요약)
 옵션: --no-commit (커밋 안 함), --dry (기록·커밋 없이 검사만, Stop hook용), --timeout 초 (검증 명령 제한 시간, 기본 900)
-검증 = ① 폴더 구조 ② 산출물 ③ 단계 기본 내용 검사(harness_checks.py: S3 스키마, S4 분할 누수·잠금, S6·S7 지표 재계산·베이스라인) ④ 검증 명령 종료 코드 0.
+검증 = ① 폴더 구조 ② 산출물 ③ 단계 기본 내용 검사(harness_checks.py: S3 스키마, S4 분할 누수·잠금, S6·S7 지표 재계산·베이스라인) ④ 검증 명령 종료 코드 0(기본은 harness_checks.py S번호 = 단계 검수표).
+report 끝에 직접 확인할 3곳(S3 정제 후 행 수·S6 최종 run·S8 일치율)을 숫자로 뽑는다.
 S4 통과 시 분할·지표 설정을 locks.json에 잠그고 이후 Phase마다 바뀌지 않았는지 본다.
 종료 코드: 통과 0, 실패 1, 사용법 오류 2.
 """
@@ -84,7 +85,10 @@ def check_phase(root, plan, ph, timeout, locks):
     cmd = (ph.get("check") or "").strip()
     if cmd:
         try:
-            r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=timeout)
+            if re.match(r"python3?\s", cmd):  # 어느 PC든 지금 파이썬으로
+                cmd = f'"{sys.executable}" ' + cmd.split(None, 1)[1]
+            env = dict(os.environ, HARNESS_STAGE=ph.get("stage", ""), HARNESS_OUT=out)
+            r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=timeout, env=env)
             log = (r.stdout or "") + (r.stderr or "")
             tests = tests_passed(log)
             if r.returncode != 0:
@@ -102,7 +106,7 @@ def git_commit(root, n, name):
     return "커밋함" if r.returncode == 0 else "바뀐 파일 없음"
 
 
-def report(plan, st):
+def report(plan, st, root=None):
     phases = plan["phases"]
     rows, total, done, tests, known, firsts, tries = [], 0.0, 0, 0, False, 0, 0
     for ph in phases:
@@ -137,6 +141,8 @@ def report(plan, st):
     goals = [n for ph in phases for n in st.get(str(ph["n"]), {}).get("notes", []) if n.startswith("목표")]
     if goals:
         out.append(goals[-1])
+    if root and harness_checks:
+        out += [harness_checks.SPOT] + [f" · {x}" for x in harness_checks.spot(root)]
     summary = {"task": task, "phases": len(phases), "done": done, "first": firsts, "tries": tries,
                "minutes": round(total / 60), "tests": tests if known else None, "note": goals[-1] if goals else ""}
     return "\n".join(out), done == len(phases), summary
@@ -169,7 +175,7 @@ def main():
     by_n = {str(ph["n"]): ph for ph in plan["phases"]}
 
     if cmd == "report":
-        text, ok, summary = report(plan, st)
+        text, ok, summary = report(plan, st, root)
         print(json.dumps(summary, ensure_ascii=False) if "--json" in sys.argv else text)
         sys.exit(0 if ok else 1)
 

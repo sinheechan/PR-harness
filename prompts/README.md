@@ -4,6 +4,5 @@
 
 | 이름 | 분류 | 쓰는 하네스 |
 |---|---|---|
-| [코드는 shc-ponytail](%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/) | 코딩 | 1 |
-| [하네스 실행 결과](%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EA%B2%B0%EA%B3%BC/) | 공통 | 1 |
-| [하네스 실행 순서](%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C/) | 공통 | 1 |
+| [코드는 shc-ponytail](%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/) | 코딩 | 2 |
+| [하네스 실행 (순서·결과)](%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C%EA%B2%B0%EA%B3%BC/) | 공통 | 2 |

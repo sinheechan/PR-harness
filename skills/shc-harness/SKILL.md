@@ -49,13 +49,16 @@ description: "pro_review 관리실 사이트와 Claude를 잇는다. '/shc-harne
 2. rules 중 `ref`가 있는 것은 `templates`에서 text를 읽어 채운다. 하네스에 `doc`이 있으면 `docs/{doc}`을 읽는다(PRD·폴더 구조의 기준). `doc`이 없으면 PRD를 지어내지 않고 DOCS 탭에서 불러오라고 알린 뒤, 폴더는 하네스 `folders`로 진행한다.
 3. **실행 준비** (셸이 있을 때. 없으면 4로 가고, 검증은 말로만 한다고 알린다)
    - 작업 폴더 = 지금 작업 중인 프로젝트 루트(모르면 한 번 묻는다). 작업명 = 사용자가 준 이름, 없으면 PRD 이름을 영문·숫자 슬러그로.
-   - 새 빈 임시 폴더에 `bundle.json` = `{"harness": 하네스 data, "doc": DOCS data 또는 null, "skills": skills 컬렉션 data 목록}`.
+   - 새 빈 임시 폴더에 `bundle.json` = `{"harness": 하네스 data, "version": "하네스 문서 version · updatedAt", "doc": DOCS data 또는 null, "skills": skills 컬렉션 data 목록}`. version은 관리실 원본 버전이라 phases.json에 남아, 어느 하네스 버전으로 돌린 결과인지 추적된다.
    - `python3 -I 스킬폴더/scripts/make_phases.py bundle.json 작업폴더 작업명` → 폴더 구조, `docs/PRD.md`, `phases/작업명/`(phases.json·status.json·Phase별 md), `scripts/`(execute.py·harness_checks.py·harness_guard.py), `.claude/settings.json` hook이 생긴다. 이미 있다고 하면 이어서 진행할지, `--force`로 새로 만들지 묻는다.
    - hook(보호 파일 수정 막기, 검증 전 멈춤 방지)은 Claude Code에서만 걸린다. 적용이 안 되면 세션을 다시 시작하라고 알린다. 보호 파일은 사람이 직접 고친다.
 4. 규칙·폴더·플로우·스킬 주입·통과 조건을 이번 대화의 작업 규칙으로 따르고, Phase를 하나씩 진행한다(작업 폴더에서):
    - 시작: `python3 scripts/execute.py 작업명 start N` → Phase md의 "## 계획"을 채우고, 그 단계에 주입된 스킬과 지시를 적용해 작업한다.
    - 끝: `python3 scripts/execute.py 작업명 check N`. **통과는 이 명령이 종료 코드 0일 때만**이다. 스킬 통과 조건(글)은 Claude가 따로 점검해 한 줄로 보고한다.
-   - 단계 기본 검사가 읽는 설정은 그 단계에서 만든다(형식은 `scripts/harness_checks.py` 맨 위): S3 `data/schema.json`, S4 `data/splits/split.json`(그룹 단위 분할이면 group)·`configs/eval.json`(metric·higher_is_better·goal), S6·S7 `reports/metrics.json`(metric·model·baseline·produced_by). 지표는 produced_by 스크립트가 쓴 값만 쓰고, 손으로 적지 않는다.
+   - 단계마다 검증 칸 기본값은 `python3 scripts/harness_checks.py S번호`. 단계별 주 산출물·같이 낼 증빙·자동 검사·사람 판단 항목은 `harness_checks.py`의 SPEC(단계별 검수표)이 정하고, make_phases.py가 Phase md의 `## 검수표`에 그대로 적는다. Phase를 시작하면 검수표부터 읽고 "같이 낼 것"까지 만든다. "있으면 좋은 것"은 선택이다. S0은 S1 문제정의서에 합쳐졌다.
+   - **결과는 모두 `pip_result/S번호/`에 둔다** (make_phases.py가 단계별 폴더를 만든다). 문서·리포트·증빙·설정 JSON이 여기 들어가고, 코드(src/·serve/·monitoring/)와 데이터(data/raw·interim·splits)는 import·재현 때문에 제자리에 둔다.
+   - 단계 기본 검사가 읽는 설정도 그 단계에서 만든다: S3 `pip_result/S3/schema.json`·`cleaning.json`(produced_by 재실행으로 행 수 재현 확인), S4 `pip_result/S4/split.json`·`eval.json`, S6·S7 `pip_result/S6/metrics.json`(produced_by 스크립트가 쓴 값만), S8 `pip_result/S8/smoke.json`. 형식은 SPEC에 있다.
+   - 결과 보고 끝에 "직접 확인할 3곳"(S3 정제 후 행 수·S6 최종 run·S8 일치율)을 `python3 scripts/harness_checks.py spot` 숫자로 붙인다. 사람이 이 세 곳만 직접 본다.
    - S4를 통과하면 분할·지표 설정이 잠긴다. 바꿔야 하면 멈추고 사용자에게 이유를 말한다(사용자가 locks.json을 지우고 S4부터 다시).
    - 실패면 고칠 수 있는 건 고치고 check를 다시 돌린다. 두 번 실패하면 멈추고 출력 끝부분과 이유를 알린다. 결과는 Phase md "## 결과"에 붙인다.
    - 폴더는 정해진 구조만 쓰고, 새 폴더가 필요하면 먼저 묻는다.

@@ -1,126 +1,142 @@
 {
-  "desc": "분석·ML 프로젝트를 S0~S10 표준 플로우로 진행 (pro_review)",
+  "desc": "분석·ML 프로젝트를 S1~S10 표준 플로우로 진행 (pro_review). 단계마다 주 산출물·증빙·핵심 체크는 단계별 검수표를 따른다",
   "flow": [
     {
-      "out": "docs/00_purpose.md",
-      "skills": [],
-      "stage": "S0",
-      "check": "python3 scripts/harness_checks.py S0"
-    },
-    {
-      "out": "docs/01_domain.md",
+      "check": "python3 scripts/harness_checks.py S1",
+      "out": "pip_result/S1/01_domain.md",
       "skills": [
         {
-          "inject": "논문·공식 문서를 우선 출처로. 결과는 01_domain.md의 가정·함정 표에 '조심할 단계' 열을 붙여 정리.",
+          "inject": "논문·공식 문서를 우선 출처로. 참고문헌은 pip_result/S1/references.md에 [1] [2] 번호로. 01_domain.md에 목표·성공 기준(숫자)·제외·용어·엔티티 표, 가정·함정 표에 '조심할 단계' 열.",
           "name": "shc-deep-research"
         }
       ],
-      "stage": "S1",
-      "check": "python3 scripts/harness_checks.py S1"
+      "stage": "S1"
     },
     {
-      "out": "data/catalog.yaml",
-      "skills": [],
-      "stage": "S2",
-      "check": "python3 scripts/harness_checks.py S2"
-    },
-    {
-      "out": "reports/quality_report.md",
-      "skills": [],
-      "stage": "S3",
-      "check": "python3 scripts/harness_checks.py S3"
-    },
-    {
-      "out": "docs/04_eval.md",
-      "skills": [],
-      "stage": "S4",
-      "check": "python3 scripts/harness_checks.py S4"
-    },
-    {
-      "out": "src/features/",
+      "check": "python3 scripts/harness_checks.py S2",
+      "out": "pip_result/S2/catalog.yaml",
       "skills": [
         {
-          "inject": "전처리는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. scaler·encoder fit은 train에서만.",
+          "inject": "테이블별 행 수·기간·key·조인 매칭률은 스크립트로 세서 pip_result/S2/data_profile.json에.",
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S5",
-      "check": "python3 scripts/harness_checks.py S5"
+      "stage": "S2"
     },
     {
-      "out": "experiments/log.csv",
+      "check": "python3 scripts/harness_checks.py S3",
+      "out": "pip_result/S3/quality_report.md",
+      "skills": [
+        {
+          "inject": "정제는 src/data/clean.py 하나로. 정제 전후 행 수와 produced_by는 pip_result/S3/cleaning.json에. EDA 발견은 pip_result/S3/eda.md에 피처 후보로.",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S3"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S4",
+      "out": "pip_result/S4/04_eval.md",
       "skills": [
         {
           "inject": "",
+          "name": "pr-eval-design"
+        }
+      ],
+      "stage": "S4"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S5",
+      "out": "pip_result/S5/features.md",
+      "skills": [
+        {
+          "inject": "전처리 코드는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. fit은 train에서만. 피처 명세(| 피처 | 만드는 법 | 근거 |)는 pip_result/S5/features.md, 분포 비교는 pip_result/S5/feature_dist.md, 테스트는 tests/test_features.py.",
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S6",
-      "check": "python3 scripts/harness_checks.py S6"
+      "stage": "S5"
     },
     {
-      "out": "reports/model_report.md",
+      "check": "python3 scripts/harness_checks.py S6",
+      "out": "pip_result/S6/log.csv",
       "skills": [
         {
-          "inject": "숫자는 리포트 스크립트가 낸 값만 쓴다. 베이스라인 대비와 구간별 성능을 함께 보인다.",
-          "name": "shc-visualize"
+          "inject": "log.csv 열: run_id, model, val_지표, seed, selected(최종 1건). 선택은 val로만. 지표는 pip_result/S6/metrics.json에 produced_by와 함께, 탐색 범위·최적값은 pip_result/S6/search.json.",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S6"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S7",
+      "out": "pip_result/S7/model_report.md",
+      "skills": [
+        {
+          "inject": "",
+          "name": "pr-model-report"
         },
         {
           "inject": "모델 카드를 사람이 쓴 말투로. 수치·한계는 바꾸지 않는다.",
           "name": "shc-human"
         }
       ],
-      "stage": "S7",
-      "check": "python3 scripts/harness_checks.py S7"
+      "stage": "S7"
     },
     {
-      "out": "serve/",
+      "check": "python3 scripts/harness_checks.py S8",
+      "out": "pip_result/S8/API.md",
       "skills": [
         {
           "inject": "대시보드·서빙 화면 색상 템플릿 추천.",
           "name": "shc-design-demo"
         },
         {
-          "inject": "",
+          "inject": "서빙 코드는 serve/, src.features를 import. 스모크 테스트 결과(match_rate·latency_ms·run_id)는 pip_result/S8/smoke.json, UI 스크린샷은 pip_result/S8/ui.png, 테스트는 tests/test_serve.py.",
           "name": "shc-ponytail"
         }
       ],
-      "stage": "S8",
-      "check": "python3 scripts/harness_checks.py S8"
+      "stage": "S8"
     },
     {
-      "out": "monitoring/",
-      "skills": [],
-      "stage": "S9",
-      "check": "python3 scripts/harness_checks.py S9"
-    },
-    {
-      "out": "docs/10_retro.md",
+      "check": "python3 scripts/harness_checks.py S9",
+      "out": "pip_result/S9/metrics.md",
       "skills": [
         {
-          "inject": "회고 문서를 사람이 쓴 말투로.",
+          "inject": "모니터링 코드는 monitoring/. 드리프트 기준은 S5 분포(pip_result/S5/feature_dist.md)를 reference로 pip_result/S9/drift.json에. 테스트 알림을 실제로 보내고 pip_result/S9/alert_test.log에.",
+          "name": "shc-ponytail"
+        }
+      ],
+      "stage": "S9"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S10",
+      "out": "pip_result/S10/10_retro.md",
+      "skills": [
+        {
+          "inject": "회고 문서를 사람이 쓴 말투로. S1 목표 대비 실제 숫자, 다음 액션은 담당·기한(날짜). 결정 로그는 pip_result/S10/decisions.md.",
           "name": "shc-human"
         }
       ],
-      "stage": "S10",
-      "check": "python3 scripts/harness_checks.py S10"
+      "stage": "S10"
     }
   ],
   "folders": [
     "docs",
     "data",
     "data/raw",
+    "data/interim",
     "data/splits",
     "src",
+    "src/data",
     "src/quality",
     "src/eval",
     "src/features",
     "src/train",
     "configs",
-    "experiments",
-    "reports",
     "serve",
     "monitoring",
+    "tests",
+    "pip_result",
     "phases"
   ],
   "id": "h-ml",
@@ -134,12 +150,9 @@
       "ref": "tp-run-order"
     },
     {
-      "ref": "tp-run-report"
-    },
-    {
       "ref": "tp-ponytail"
     }
   ],
   "status": "초안",
-  "updated": "2026-12-10 22:58"
+  "updated": "2026-12-11 09:20"
 }

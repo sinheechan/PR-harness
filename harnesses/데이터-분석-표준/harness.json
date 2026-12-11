@@ -1,0 +1,101 @@
+{
+  "created": "2026-12-11 00:05",
+  "desc": "표 데이터 분석·예측 프로젝트 기본형 (6단계, S1·S3·S4·S5·S6·S7). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
+  "doc": "dc-std-da",
+  "flow": [
+    {
+      "check": "python3 scripts/harness_checks.py S1",
+      "out": "pip_result/S1/01_domain.md",
+      "skills": [
+        {
+          "inject": "참고문헌은 pip_result/S1/references.md에 [1] [2] 번호로 2편 이상. 01_domain.md에 목표·성공 기준(숫자)·제외·용어 표.",
+          "name": "shc-deep-research",
+          "pass": ""
+        }
+      ],
+      "stage": "S1"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S2 pip_result/S2/catalog.yaml && python3 scripts/harness_checks.py S3",
+      "out": "pip_result/S3/quality_report.md",
+      "skills": [
+        {
+          "inject": "S2도 같이 검사한다: pip_result/S2/catalog.yaml과 pip_result/S2/data_profile.json(테이블별 행 수·key). 정제는 src/data/clean.py 하나, 전후 행 수와 produced_by는 pip_result/S3/cleaning.json. EDA는 pip_result/S3/eda.md.",
+          "name": "shc-ponytail",
+          "pass": ""
+        }
+      ],
+      "stage": "S3"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S4",
+      "out": "pip_result/S4/04_eval.md",
+      "skills": [
+        {
+          "inject": "",
+          "name": "pr-eval-design",
+          "pass": ""
+        }
+      ],
+      "stage": "S4"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S5",
+      "out": "pip_result/S5/features.md",
+      "skills": [
+        {
+          "inject": "전처리 코드는 src/features 모듈 하나, fit은 train에서만. 피처 명세(| 피처 | 만드는 법 | 근거 |)는 pip_result/S5/features.md, 단위 테스트는 tests/test_features.py",
+          "name": "shc-ponytail",
+          "pass": ""
+        }
+      ],
+      "stage": "S5"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S6",
+      "out": "pip_result/S6/log.csv",
+      "skills": [
+        {
+          "inject": "학습 스크립트 하나, 설정은 configs/. log.csv 열: run_id, model, val_지표, seed, selected(최종 1건). 지표는 pip_result/S6/metrics.json에 produced_by와 함께. 탐색 기록은 pip_result/S6/search.json",
+          "name": "shc-ponytail",
+          "pass": ""
+        }
+      ],
+      "stage": "S6"
+    },
+    {
+      "check": "python3 scripts/harness_checks.py S7",
+      "out": "pip_result/S7/model_report.md",
+      "skills": [
+        {
+          "inject": "",
+          "name": "pr-model-report",
+          "pass": ""
+        },
+        {
+          "inject": "문장만 다듬고 수치·한계는 그대로",
+          "name": "shc-human",
+          "pass": ""
+        }
+      ],
+      "stage": "S7"
+    }
+  ],
+  "folders": [],
+  "id": "h-da-std",
+  "name": "데이터 분석 표준",
+  "rules": [
+    {
+      "name": "공통 규칙",
+      "text": "모르는 수치는 지어내지 않고 '확인 안 됨'으로 둔다.\n평가 지표·분할은 S4 통과 뒤 사람 확인 없이 바꾸지 않는다.\n노트북은 탐색용, 반복 실행은 src/ 스크립트로."
+    },
+    {
+      "ref": "tp-run-order"
+    },
+    {
+      "ref": "tp-ponytail"
+    }
+  ],
+  "status": "사용 중",
+  "updated": "2026-12-11 09:20"
+}

@@ -1,128 +1,245 @@
 {
   "harnesses": [
     {
-      "desc": "분석·ML 프로젝트를 S0~S10 표준 플로우로 진행 (pro_review)",
+      "created": "2026-12-11 00:05",
+      "desc": "표 데이터 분석·예측 프로젝트 기본형 (6단계, S1·S3·S4·S5·S6·S7). 서빙이 필요하면 S8을 끼워 넣는다. 단계별 검수표 기준",
+      "doc": "dc-std-da",
       "flow": [
         {
-          "out": "docs/00_purpose.md",
-          "skills": [],
-          "stage": "S0",
-          "check": "python3 scripts/harness_checks.py S0"
-        },
-        {
-          "out": "docs/01_domain.md",
+          "check": "python3 scripts/harness_checks.py S1",
+          "out": "pip_result/S1/01_domain.md",
           "skills": [
             {
-              "inject": "논문·공식 문서를 우선 출처로. 결과는 01_domain.md의 가정·함정 표에 '조심할 단계' 열을 붙여 정리.",
-              "name": "shc-deep-research"
+              "inject": "참고문헌은 pip_result/S1/references.md에 [1] [2] 번호로 2편 이상. 01_domain.md에 목표·성공 기준(숫자)·제외·용어 표.",
+              "name": "shc-deep-research",
+              "pass": ""
             }
           ],
-          "stage": "S1",
-          "check": "python3 scripts/harness_checks.py S1"
+          "stage": "S1"
         },
         {
-          "out": "data/catalog.yaml",
-          "skills": [],
-          "stage": "S2",
-          "check": "python3 scripts/harness_checks.py S2"
-        },
-        {
-          "out": "reports/quality_report.md",
-          "skills": [],
-          "stage": "S3",
-          "check": "python3 scripts/harness_checks.py S3"
-        },
-        {
-          "out": "docs/04_eval.md",
-          "skills": [],
-          "stage": "S4",
-          "check": "python3 scripts/harness_checks.py S4"
-        },
-        {
-          "out": "src/features/",
+          "check": "python3 scripts/harness_checks.py S2 pip_result/S2/catalog.yaml && python3 scripts/harness_checks.py S3",
+          "out": "pip_result/S3/quality_report.md",
           "skills": [
             {
-              "inject": "전처리는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. scaler·encoder fit은 train에서만.",
-              "name": "shc-ponytail"
+              "inject": "S2도 같이 검사한다: pip_result/S2/catalog.yaml과 pip_result/S2/data_profile.json(테이블별 행 수·key). 정제는 src/data/clean.py 하나, 전후 행 수와 produced_by는 pip_result/S3/cleaning.json. EDA는 pip_result/S3/eda.md.",
+              "name": "shc-ponytail",
+              "pass": ""
             }
           ],
-          "stage": "S5",
-          "check": "python3 scripts/harness_checks.py S5"
+          "stage": "S3"
         },
         {
-          "out": "experiments/log.csv",
+          "check": "python3 scripts/harness_checks.py S4",
+          "out": "pip_result/S4/04_eval.md",
           "skills": [
             {
               "inject": "",
+              "name": "pr-eval-design",
+              "pass": ""
+            }
+          ],
+          "stage": "S4"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S5",
+          "out": "pip_result/S5/features.md",
+          "skills": [
+            {
+              "inject": "전처리 코드는 src/features 모듈 하나, fit은 train에서만. 피처 명세(| 피처 | 만드는 법 | 근거 |)는 pip_result/S5/features.md, 단위 테스트는 tests/test_features.py",
+              "name": "shc-ponytail",
+              "pass": ""
+            }
+          ],
+          "stage": "S5"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S6",
+          "out": "pip_result/S6/log.csv",
+          "skills": [
+            {
+              "inject": "학습 스크립트 하나, 설정은 configs/. log.csv 열: run_id, model, val_지표, seed, selected(최종 1건). 지표는 pip_result/S6/metrics.json에 produced_by와 함께. 탐색 기록은 pip_result/S6/search.json",
+              "name": "shc-ponytail",
+              "pass": ""
+            }
+          ],
+          "stage": "S6"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S7",
+          "out": "pip_result/S7/model_report.md",
+          "skills": [
+            {
+              "inject": "",
+              "name": "pr-model-report",
+              "pass": ""
+            },
+            {
+              "inject": "문장만 다듬고 수치·한계는 그대로",
+              "name": "shc-human",
+              "pass": ""
+            }
+          ],
+          "stage": "S7"
+        }
+      ],
+      "folders": [],
+      "id": "h-da-std",
+      "name": "데이터 분석 표준",
+      "rules": [
+        {
+          "name": "공통 규칙",
+          "text": "모르는 수치는 지어내지 않고 '확인 안 됨'으로 둔다.\n평가 지표·분할은 S4 통과 뒤 사람 확인 없이 바꾸지 않는다.\n노트북은 탐색용, 반복 실행은 src/ 스크립트로."
+        },
+        {
+          "ref": "tp-run-order"
+        },
+        {
+          "ref": "tp-ponytail"
+        }
+      ],
+      "status": "사용 중",
+      "updated": "2026-12-11 09:20"
+    },
+    {
+      "desc": "분석·ML 프로젝트를 S1~S10 표준 플로우로 진행 (pro_review). 단계마다 주 산출물·증빙·핵심 체크는 단계별 검수표를 따른다",
+      "flow": [
+        {
+          "check": "python3 scripts/harness_checks.py S1",
+          "out": "pip_result/S1/01_domain.md",
+          "skills": [
+            {
+              "inject": "논문·공식 문서를 우선 출처로. 참고문헌은 pip_result/S1/references.md에 [1] [2] 번호로. 01_domain.md에 목표·성공 기준(숫자)·제외·용어·엔티티 표, 가정·함정 표에 '조심할 단계' 열.",
+              "name": "shc-deep-research"
+            }
+          ],
+          "stage": "S1"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S2",
+          "out": "pip_result/S2/catalog.yaml",
+          "skills": [
+            {
+              "inject": "테이블별 행 수·기간·key·조인 매칭률은 스크립트로 세서 pip_result/S2/data_profile.json에.",
               "name": "shc-ponytail"
             }
           ],
-          "stage": "S6",
-          "check": "python3 scripts/harness_checks.py S6"
+          "stage": "S2"
         },
         {
-          "out": "reports/model_report.md",
+          "check": "python3 scripts/harness_checks.py S3",
+          "out": "pip_result/S3/quality_report.md",
           "skills": [
             {
-              "inject": "숫자는 리포트 스크립트가 낸 값만 쓴다. 베이스라인 대비와 구간별 성능을 함께 보인다.",
-              "name": "shc-visualize"
+              "inject": "정제는 src/data/clean.py 하나로. 정제 전후 행 수와 produced_by는 pip_result/S3/cleaning.json에. EDA 발견은 pip_result/S3/eda.md에 피처 후보로.",
+              "name": "shc-ponytail"
+            }
+          ],
+          "stage": "S3"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S4",
+          "out": "pip_result/S4/04_eval.md",
+          "skills": [
+            {
+              "inject": "",
+              "name": "pr-eval-design"
+            }
+          ],
+          "stage": "S4"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S5",
+          "out": "pip_result/S5/features.md",
+          "skills": [
+            {
+              "inject": "전처리 코드는 src/features 모듈 하나로, 학습과 서빙이 같은 함수를 쓴다. fit은 train에서만. 피처 명세(| 피처 | 만드는 법 | 근거 |)는 pip_result/S5/features.md, 분포 비교는 pip_result/S5/feature_dist.md, 테스트는 tests/test_features.py.",
+              "name": "shc-ponytail"
+            }
+          ],
+          "stage": "S5"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S6",
+          "out": "pip_result/S6/log.csv",
+          "skills": [
+            {
+              "inject": "log.csv 열: run_id, model, val_지표, seed, selected(최종 1건). 선택은 val로만. 지표는 pip_result/S6/metrics.json에 produced_by와 함께, 탐색 범위·최적값은 pip_result/S6/search.json.",
+              "name": "shc-ponytail"
+            }
+          ],
+          "stage": "S6"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S7",
+          "out": "pip_result/S7/model_report.md",
+          "skills": [
+            {
+              "inject": "",
+              "name": "pr-model-report"
             },
             {
               "inject": "모델 카드를 사람이 쓴 말투로. 수치·한계는 바꾸지 않는다.",
               "name": "shc-human"
             }
           ],
-          "stage": "S7",
-          "check": "python3 scripts/harness_checks.py S7"
+          "stage": "S7"
         },
         {
-          "out": "serve/",
+          "check": "python3 scripts/harness_checks.py S8",
+          "out": "pip_result/S8/API.md",
           "skills": [
             {
               "inject": "대시보드·서빙 화면 색상 템플릿 추천.",
               "name": "shc-design-demo"
             },
             {
-              "inject": "",
+              "inject": "서빙 코드는 serve/, src.features를 import. 스모크 테스트 결과(match_rate·latency_ms·run_id)는 pip_result/S8/smoke.json, UI 스크린샷은 pip_result/S8/ui.png, 테스트는 tests/test_serve.py.",
               "name": "shc-ponytail"
             }
           ],
-          "stage": "S8",
-          "check": "python3 scripts/harness_checks.py S8"
+          "stage": "S8"
         },
         {
-          "out": "monitoring/",
-          "skills": [],
-          "stage": "S9",
-          "check": "python3 scripts/harness_checks.py S9"
-        },
-        {
-          "out": "docs/10_retro.md",
+          "check": "python3 scripts/harness_checks.py S9",
+          "out": "pip_result/S9/metrics.md",
           "skills": [
             {
-              "inject": "회고 문서를 사람이 쓴 말투로.",
+              "inject": "모니터링 코드는 monitoring/. 드리프트 기준은 S5 분포(pip_result/S5/feature_dist.md)를 reference로 pip_result/S9/drift.json에. 테스트 알림을 실제로 보내고 pip_result/S9/alert_test.log에.",
+              "name": "shc-ponytail"
+            }
+          ],
+          "stage": "S9"
+        },
+        {
+          "check": "python3 scripts/harness_checks.py S10",
+          "out": "pip_result/S10/10_retro.md",
+          "skills": [
+            {
+              "inject": "회고 문서를 사람이 쓴 말투로. S1 목표 대비 실제 숫자, 다음 액션은 담당·기한(날짜). 결정 로그는 pip_result/S10/decisions.md.",
               "name": "shc-human"
             }
           ],
-          "stage": "S10",
-          "check": "python3 scripts/harness_checks.py S10"
+          "stage": "S10"
         }
       ],
       "folders": [
         "docs",
         "data",
         "data/raw",
+        "data/interim",
         "data/splits",
         "src",
+        "src/data",
         "src/quality",
         "src/eval",
         "src/features",
         "src/train",
         "configs",
-        "experiments",
-        "reports",
         "serve",
         "monitoring",
+        "tests",
+        "pip_result",
         "phases"
       ],
       "id": "h-ml",
@@ -136,14 +253,11 @@
           "ref": "tp-run-order"
         },
         {
-          "ref": "tp-run-report"
-        },
-        {
           "ref": "tp-ponytail"
         }
       ],
       "status": "초안",
-      "updated": "2026-12-10 22:58"
+      "updated": "2026-12-11 09:20"
     }
   ],
   "skills": [
@@ -179,6 +293,24 @@
       "pass": "기능상에 문제가 없는지 검증 후 없으면 통과",
       "status": "사용 중",
       "updated": "2026-12-10 10:06"
+    },
+    {
+      "desc": "S4 평가 설계 — 모델을 보기 전에 지표·목표·베이스라인·분할(시간/그룹)·seed를 고정",
+      "id": "sk-pr-eval-design",
+      "name": "pr-eval-design",
+      "origin": "Claude 계정 스킬 (저장 대기)",
+      "pass": "eval.json에 metric·higher_is_better·goal·seed / 분할 간 같은 key·group 0 / 04_eval.md에 베이스라인 정의와 사람 확인",
+      "status": "수정 중",
+      "updated": "2026-12-11 00:05"
+    },
+    {
+      "desc": "S7 결과 리포트 — 베이스라인 대비·구간별 성능·오류 사례·한계(모델 카드), 숫자는 metrics.json 그대로",
+      "id": "sk-pr-model-report",
+      "name": "pr-model-report",
+      "origin": "Claude 계정 스킬 (저장 대기)",
+      "pass": "리포트 숫자 = metrics.json / 베이스라인 대비·구간별 성능·오류 사례 5개·한계 섹션 있음",
+      "status": "수정 중",
+      "updated": "2026-12-11 00:05"
     },
     {
       "desc": "관리실 ↔ Claude 연결. '/shc-harness 저장해줘'면 미반영 변경을 실제 스킬과 GitHub PR-harness에 반영, '/shc-harness 하네스이름'이면 그 하네스를 작업에 적용",
@@ -227,22 +359,39 @@
       "base": "예",
       "category": "공통",
       "id": "tp-run-order",
-      "memo": "실밸개발자 /harness 실행 흐름 참고",
-      "name": "하네스 실행 순서",
-      "text": "하네스를 적용하면 아래 순서로만 진행한다.\n1. [자동] 하네스에 불러온 PRD(DOCS 문서)를 프로젝트의 docs/PRD.md로 두고 읽는다. 목표·핵심기능·제외사항을 기준으로 삼고, 제외사항은 만들지 않는다.\n2. [같이] 구체화할 게 있으면 사용자에게 묻는다. 질문은 한 번에 모아서. 없으면 건너뛴다.\n3. [자동] 구현 계획을 Phase로 쪼갠다. Phase는 이 하네스의 작업 플로우 단계 순서를 따른다.\n4. [자동] shc-harness가 phases/{task-name}/, scripts/(execute.py·검사·보호 hook)를 만든다. 폴더 구조는 DOCS 문서 기준.\n5. [자동] Phase마다 execute.py start → 작업 → execute.py check. check가 통과(종료 코드 0)해야 다음 Phase. 통과하면 자동 커밋, 두 번 실패하면 멈추고 이유를 알린다.\n검증 = 폴더 + 산출물 + 단계 기본 검사(S3 스키마, S4 분할 누수·잠금, S6·S7 지표 재계산·베이스라인) + 단계별 검증 명령.\n검사를 통과시키려고 상태·분할·지표 설정·원본 데이터를 고치거나 지표를 손으로 적지 않는다.\n실패는 범주와 함께 오류 기록에 남기고, 같은 범주가 두 번이면 검사·규칙으로 승격을 제안한다.\n사용자 일: DOCS 탭에서 PRD 쓰고 하네스에 불러오기 + 하네스 부르기 + 승격 동의.",
-      "updated": "2026-12-10 14:35"
-    },
-    {
-      "base": "예",
-      "category": "공통",
-      "id": "tp-run-report",
-      "memo": "execute.py 실행 결과 화면 참고",
-      "name": "하네스 실행 결과",
-      "text": "실행이 끝나거나 멈추면 아래 형식을 코드 블록으로 보고한다. 시간은 status.json 시각으로, 테스트 수는 실제로 돌린 테스트 결과로만 쓴다. 잴 수 없으면 '확인 안 됨'.\n==================================================\n Harness Executor\n Task: {task} | Phases: {전체 수} | Pending: {시작 때 대기 수}\n==================================================\n ✓ Phase 1: {이름} [{초}s]\n ✗ Phase 2: {이름} [{초}s] {멈춘 이유}\n · Phase 3: {이름} [대기]\n==================================================\n Task '{task}' completed!   (멈췄으면 Task '{task}' stopped at Phase N)\n==================================================\n총 소요 시간 {분}분 · Phase 완료 {완료}/{전체} · 테스트 통과 {n}개",
-      "updated": "2026-12-10 13:12"
+      "memo": "실행 순서와 결과 보고를 하나로 합침",
+      "name": "하네스 실행 (순서·결과)",
+      "text": "하네스를 적용하면 이 순서로만 진행한다.\n1. PRD(DOCS)를 docs/PRD.md로 두고 읽는다. 제외사항은 만들지 않는다.\n2. 구체화할 게 있으면 한 번에 모아 묻는다.\n3. shc-harness가 phases/·scripts/·hook을 만든다. Phase = 작업 플로우 단계.\n4. Phase마다 execute.py start → 작업 → execute.py check. 종료 코드 0이어야 다음 Phase, 통과하면 자동 커밋. 두 번 실패하면 멈추고 이유를 알린다.\n5. 상태·분할·지표 설정·원본 데이터를 고치거나 지표를 손으로 적지 않는다.\n6. 실패는 범주와 함께 오류 기록에 남기고, 같은 범주가 두 번이면 검사·규칙으로 승격을 제안한다.\n끝나거나 멈추면 execute.py report 출력(Harness Executor 표)을 코드 블록 그대로 보여준다. 숫자를 고치거나 지어내지 않고, 잴 수 없는 값은 '확인 안 됨'.",
+      "updated": "2026-12-11 00:05"
     }
   ],
-  "docs": [],
+  "docs": [
+    {
+      "exclude": "- 서빙·배포·모니터링 (필요하면 하네스에 S8·S9 추가)\n- 대시보드 UI\n- 외부 데이터 추가 수집",
+      "features": "1. 데이터 이해·품질 리포트 (카탈로그, 결측·분포·이상치)\n2. 평가 설계 고정 (지표·베이스라인·분할·seed)\n3. 전처리·피처 모듈 (train에서만 fit, 단위 테스트)\n4. 모델 학습과 실험 기록\n5. 결과 리포트 (베이스라인 대비·구간별 성능·오류 사례·한계)",
+      "folders": [
+        "configs",
+        "data",
+        "data/interim",
+        "data/raw",
+        "data/splits",
+        "docs",
+        "models",
+        "notebooks",
+        "pip_result",
+        "src",
+        "src/data",
+        "src/eval",
+        "src/features",
+        "src/train",
+        "tests"
+      ],
+      "goal": "- 풀려는 문제: (예: 승객의 생존 여부 예측)\n- 성공 기준: 지표 1개 + 목표값 (예: accuracy ≥ 0.80, 베이스라인 대비 +0.05 이상)\n- 결과를 쓰는 사람·용도:",
+      "id": "dc-std-da",
+      "name": "[표준] 데이터 분석",
+      "updated": "2026-12-11 09:20"
+    }
+  ],
   "errors": [
     {
       "at": "2026-12-09",
