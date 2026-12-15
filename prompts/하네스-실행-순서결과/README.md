@@ -7,7 +7,7 @@
 ## 규칙 내용
 
 하네스를 적용하면 이 순서로만 진행한다.
-1. PRD(DOCS)를 docs/PRD.md로 두고 읽는다. 제외사항은 만들지 않는다.
+1. Agent.md(최상위 규칙)를 먼저 읽고, PRD를 phases/작업명/PRD.md로 두고 읽는다. 폴더는 md에 적은 트리만 쓴다. 제외사항은 만들지 않는다.
 2. 구체화할 게 있으면 한 번에 모아 묻는다.
 3. shc-harness가 phases/·scripts/·hook을 만든다. Phase = 작업 플로우 단계.
 4. Phase마다 execute.py start → 작업 → execute.py check. 종료 코드 0이어야 다음 Phase, 통과하면 자동 커밋. 두 번 실패하면 멈추고 이유를 알린다.

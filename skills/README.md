@@ -6,6 +6,7 @@
 |---|---|---|---|
 | [pr-eval-design](pr-eval-design/) | 수정 중 | 있음 | 2 |
 | [pr-model-report](pr-model-report/) | 수정 중 | 있음 | 2 |
+| [shc-agent-reach](shc-agent-reach/) | 사용 중 | 없음 | 0 |
 | [shc-deep-research](shc-deep-research/) | 사용 중 | 없음 | 2 |
 | [shc-design-demo](shc-design-demo/) | 사용 중 | 없음 | 1 |
 | [shc-harness](shc-harness/) | 사용 중 | 없음 | 0 |

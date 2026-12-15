@@ -1,5 +1,16 @@
 # 하네스: ML 프로젝트
-분석·ML 프로젝트를 S1~S10 표준 플로우로 진행 (pro_review). 단계마다 주 산출물·증빙·핵심 체크는 단계별 검수표를 따른다
+분석·ML 프로젝트를 S1~S11 표준 플로우로 진행 (pro_review). 단계마다 주 산출물·증빙·핵심 체크는 단계별 검수표를 따른다
+
+## 최상위 규칙 (Agent.md — 프로젝트 루트에 두고 먼저 읽는다. 아래 모든 규칙·스킬 주입보다 우선)
+# Agent.md — 최상위 규칙
+모든 하네스가 실행할 때 가장 먼저 읽는다. 하네스 규칙·스킬 주입보다 우선하고, 사용자의 지금 지시만 이보다 앞선다.
+
+- 모르는 수치·사실은 지어내지 않고 '확인 안 됨'으로 둔다.
+- 정해진 폴더 구조만 쓰고, 새 폴더가 필요하면 먼저 묻는다.
+- 검사를 통과시키려고 검사 스크립트·상태 파일·잠긴 설정·원본 데이터를 고치지 않는다.
+- 되돌리기 어려운 일(삭제·덮어쓰기·외부 전송)은 하기 전에 묻는다.
+- 기본 어휘를 ~다. 로끝나지 말고 것,음,명사로 문장이끝나게 한다.
+- 설명이 길 경우에는 불릿으로 뮨장을 나누어 설명한다.
 
 ## 기본 프롬프트 규칙
 ### 공통 규칙
@@ -10,7 +21,7 @@
 
 ### 하네스 실행 (순서·결과)
 하네스를 적용하면 이 순서로만 진행한다.
-1. PRD(DOCS)를 docs/PRD.md로 두고 읽는다. 제외사항은 만들지 않는다.
+1. Agent.md(최상위 규칙)를 먼저 읽고, PRD를 phases/작업명/PRD.md로 두고 읽는다. 폴더는 md에 적은 트리만 쓴다. 제외사항은 만들지 않는다.
 2. 구체화할 게 있으면 한 번에 모아 묻는다.
 3. shc-harness가 phases/·scripts/·hook을 만든다. Phase = 작업 플로우 단계.
 4. Phase마다 execute.py start → 작업 → execute.py check. 종료 코드 0이어야 다음 Phase, 통과하면 자동 커밋. 두 번 실패하면 멈추고 이유를 알린다.
@@ -24,26 +35,24 @@
 단계 주입 지시가 있으면 그 지시가 우선이고, 나머지는 shc-ponytail 기본 동작.
 
 ## 폴더 구조 (이 구조만 쓴다. 새 폴더가 필요하면 먼저 묻는다)
-- configs/
-- data/
-  - interim/
-  - raw/
-  - splits/
-- docs/
-- monitoring/
-- phases/
-- pip_result/
-- serve/
-- src/
-  - data/
-  - eval/
-  - features/
-  - quality/
-  - train/
-- tests/
+data
+ㄴ raw # 원본 데이터 (수정 금지)
+ㄴ interim # 정제 결과
+ㄴ splits # S4 분할 (통과 후 잠김)
+src
+ㄴ data # 정제·프로파일·EDA 스크립트
+ㄴ features # 피처 모듈 (학습·서빙 공통)
+ㄴ train # 학습 스크립트
+ㄴ eval # 분할·평가·오류 분석
+ㄴ quality # 데이터 품질 검사
+configs # 학습 설정
+models # 학습된 모델
+tests # 단위 테스트
+serve # 서빙 API·UI
+monitoring # 운영 지표·드리프트
 
 ## 작업 플로우 (이 순서대로만 진행. 산출물이 없거나 통과 조건을 못 채우면 다음 단계로 가지 않고 이유를 알린다)
-1. S1 도메인 분석 → 산출물 pip_result/S1/01_domain.md
+1. S1 도메인·문제 정의 → 산출물 pip_result/S1/01_domain.md
    검증 명령: python3 scripts/harness_checks.py S1
    - 스킬 shc-deep-research: 논문·공식 문서를 우선 출처로. 참고문헌은 pip_result/S1/references.md에 [1] [2] 번호로. 01_domain.md에 목표·성공 기준(숫자)·제외·용어·엔티티 표, 가정·함정 표에 '조심할 단계' 열.
 2. S2 데이터 카탈로그 → 산출물 pip_result/S2/catalog.yaml
@@ -93,7 +102,7 @@ S0 목적·의도
 - PRD: 없음
 - 스킬: [pr-eval-design](../../skills/pr-eval-design/), [pr-model-report](../../skills/pr-model-report/), [shc-deep-research](../../skills/shc-deep-research/), [shc-design-demo](../../skills/shc-design-demo/), [shc-human](../../skills/shc-human/), [shc-ponytail](../../skills/shc-ponytail/)
 - 프롬프트: [하네스 실행 (순서·결과)](../../prompts/%ED%95%98%EB%84%A4%EC%8A%A4-%EC%8B%A4%ED%96%89-%EC%88%9C%EC%84%9C%EA%B2%B0%EA%B3%BC/), [코드는 shc-ponytail](../../prompts/%EC%BD%94%EB%93%9C%EB%8A%94-shc-ponytail/)
-- 상태: 초안 · 수정 2026-12-11 17:40
+- 상태: 초안 · 수정 2026-12-14 19:10
 
 ## 오류 기록
 

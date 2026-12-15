@@ -12,7 +12,8 @@ import re
 import subprocess
 import sys
 
-FIXED = ["scripts/execute.py", "scripts/harness_checks.py", "scripts/harness_guard.py", ".claude/settings.json"]
+FIXED = ["scripts/execute.py", "scripts/harness_checks.py", "scripts/harness_guard.py", ".claude/settings.json",
+         "Agent.md", "AGENT.md", "AGENTS.md", "agent.md", "Agents.md"]  # 최상위 규칙은 사람만 고친다
 PHASE_FILES = ("status.json", "locks.json", "phases.json")
 WRITE_OPS = re.compile(r"(>>?|\btee\b|\bsed\s+-i|\bperl\s+-i|\brm\b|\bmv\b|\bcp\b|\btruncate\b|\bdd\b|\bchmod\b|\bln\b|git\s+(checkout|restore|rm)\b)")
 

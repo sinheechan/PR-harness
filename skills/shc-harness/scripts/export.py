@@ -1,7 +1,7 @@
 """관리실 DB 덤프(JSON)를 PR-harness 저장소 파일로 바꾼다.
 
 사용: python3 export.py dump.json 저장소폴더 [--synced-at "2026-12-10 11:40"] [--account-skills 동기화폴더]
-dump.json = {"harnesses":[...], "skills":[...], "templates":[...], "errors":[...], "changes":[...]}
+dump.json = {"harnesses":[...], "mdfiles":[...], "stages":[...], "skills":[...], "templates":[...], "docs":[...], "errors":[...], "changes":[...]}
 각 항목은 db 문서의 data(+id). changes 중 synced가 false인 것만 CHANGELOG에 추가한다.
 표준 라이브러리만 쓴다 (폐쇄망 PC에서도 실행 가능).
 """
@@ -12,14 +12,17 @@ import shutil
 import sys
 from urllib.parse import quote
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_phases import norm_folders, resolve, tree_lines  # noqa: E402  단계 라이브러리 해석은 make_phases와 같은 함수
+
 STG = [
     ("S0", "목적·의도"), ("S1", "도메인 분석"), ("S2", "데이터 카탈로그"), ("S3", "데이터 품질"),
     ("S4", "평가 설계"), ("S5", "전처리·피처"), ("S6", "모델 학습"), ("S7", "결과·오류 분석"),
-    ("S8", "서빙·UI·배포"), ("S9", "운영 모니터링"), ("S10", "회고"),
+    ("S8", "서빙·UI·배포"), ("S9", "운영 모니터링"), ("S10", "회고"), ("S11", "보고서 작성"),
 ]
 STN = dict(STG)
 KIND = {"harnesses": "하네스", "skills": "스킬", "templates": "프롬프트 양식"}
-MANAGED = ["harnesses", "skills", "prompts", "docs", "templates", "account-skills", "data"]  # templates·account-skills는 옛 구조 정리용
+MANAGED = ["harnesses", "md", "stages", "skills", "prompts", "docs", "templates", "account-skills", "data"]  # templates·account-skills는 옛 구조 정리용
 
 
 def slug(name, used):
@@ -72,17 +75,24 @@ def doc_md(x, lv=1, with_folders=True):
     return f"{hd} PRD: {x.get('name')}\n\n" + "\n\n".join(parts)
 
 
+AGENT = {"text": ""}  # 관리실 MD 탭의 Agent.md (최상위 규칙)
+LIB = {}  # 단계 라이브러리 (main에서 채움). 하네스 flow는 바꾼 칸만 들고 있어 여기 값으로 채운다
+PJF = [("goal", "목표"), ("criteria", "성공 기준"), ("data", "데이터"), ("exclude", "제외")]
+
+
 def harness_text(h, templates, skills_by_name, docs=None):
     """사이트의 '주입 문구'와 같은 형식."""
     dc = (docs or {}).get(h.get("doc"))
-    folders = arr(dc.get("folders")) if dc else arr(h.get("folders"))  # 폴더 구조는 불러온 DOCS 문서가 기준
-    tree = tree_of(folders)
+    flow = [resolve(f, LIB) for f in arr(h.get("flow"))]
+    if arr(h.get("tree")):  # md에 적은 트리 그대로 (기본 폴더 없음)
+        tree = "\n".join(tree_lines(h["tree"]))
+    else:
+        tree = tree_of(norm_folders((arr(dc.get("folders")) if dc else []) + arr(h.get("folders"))))
     rules = [rule_of(r, templates) for r in arr(h.get("rules"))]
     rules_txt = "\n\n".join(f"### {r['name']}\n{r['text']}" for r in rules if r["text"])
-    flow = arr(h.get("flow"))
     steps = []
     for i, f in enumerate(flow, 1):
-        line = f"{i}. {f.get('stage')} {STN.get(f.get('stage'), f.get('stage'))}"
+        line = f"{i}. {f.get('stage')} {f.get('name') or STN.get(f.get('stage'), f.get('stage'))}"
         if f.get("out"):
             line += f" → 산출물 {f['out']}"
         if f.get("check"):
@@ -98,8 +108,12 @@ def harness_text(h, templates, skills_by_name, docs=None):
     out = f"# 하네스: {h.get('name')}"
     if h.get("desc"):
         out += "\n" + h["desc"]
+    pj = h.get("project") or {}
+    if any((pj.get(k) or "").strip() for k, _ in PJF):
+        out += "\n\n## 프로젝트 (프로젝트의 phases/작업명/PRD.md로 둔다)\n" + "\n\n".join(f"### {t}\n{(pj.get(k) or '').strip() or '(비어 있음)'}" for k, t in PJF)
     if dc:
-        out += "\n\n## PRD (프로젝트의 docs/PRD.md로 둔다)\n" + doc_md(dc, 3, False)
+        out += "\n\n## PRD (DOCS · 프로젝트 칸이 비면 이 값)\n" + doc_md(dc, 3, False)
+    out += "\n\n## 최상위 규칙 (Agent.md — 프로젝트 루트에 두고 먼저 읽는다. 아래 모든 규칙·스킬 주입보다 우선)\n" + (AGENT["text"].strip() or "프로젝트 루트의 Agent.md를 먼저 읽는다.")
     out += "\n\n## 기본 프롬프트 규칙\n" + (rules_txt or "(없음)")
     out += "\n\n## 폴더 구조 (이 구조만 쓴다. 새 폴더가 필요하면 먼저 묻는다)\n" + (tree or "(정하지 않음)")
     out += ("\n\n## 작업 플로우 (이 순서대로만 진행. 산출물이 없거나 통과 조건을 못 채우면 다음 단계로 가지 않고 이유를 알린다)\n"
@@ -107,6 +121,43 @@ def harness_text(h, templates, skills_by_name, docs=None):
     if skip:
         out += "\n\n## 쓰지 않는 단계\n" + ", ".join(skip)
     return out + "\n"
+
+
+def harness_md(h, templates):
+    """하네스 → md (사이트의 'md 내려받기'와 같은 형식). 단계 칸은 라이브러리와 다른 것만 적는다."""
+    pj = h.get("project") or {}
+    L = ["---", f"name: {h.get('name', '')}", f"profile: {h.get('profile', '')}", f"status: {h.get('status') or '초안'}"]
+    if h.get("desc"):
+        L.append("desc: " + str(h["desc"]).replace("\n", " "))
+    L += ["---", "", "# 프로젝트"]
+    for k, t in PJF:
+        L += [f"## {t}", (pj.get(k) or "").strip(), ""]
+    L.append("# 규칙")
+    L += [f"- 양식: {templates.get(r['ref'], {}).get('name', r['ref'])}" for r in arr(h.get("rules")) if r.get("ref")]
+    for r in arr(h.get("rules")):
+        if not r.get("ref"):
+            L += ["", f"## {r.get('name') or '규칙'}", (r.get("text") or "").strip()]
+    L += ["", "# 단계"]
+    cell = lambda z: str(z or "").replace("\n", " ").replace("|", "\\|")
+    for f in arr(h.get("flow")):
+        st, lib = f.get("stage", ""), LIB.get(f.get("stage", ""), {})
+        r = resolve(f, LIB)
+        L.append(f"## {st} {r['name']}".rstrip())
+        if r["out"] and r["out"] != lib.get("out"):
+            L.append(f"- 산출물: {r['out']}")
+        if "check" in f and f["check"] != lib.get("check"):
+            L.append(f"- 검증: {f['check']}")
+        if "skills" in f:
+            sk = arr(f["skills"])
+            L += [("- 스킬: " + " | ".join(cell(z) for z in (k.get("name"), k.get("inject"), k.get("pass")))).rstrip(" |") for k in sk] or ["- 스킬: 없음"]
+        if arr(f.get("folders")):
+            L.append("- 폴더: " + ", ".join(f["folders"]))
+        L.append("")
+    if arr(h.get("tree")):
+        L += ["# 폴더"] + tree_lines(h["tree"]) + [""]
+    elif arr(h.get("folders")):
+        L += ["# 폴더"] + list(h["folders"]) + [""]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(L)).strip() + "\n"
 
 
 def write(path, text):
@@ -134,6 +185,9 @@ def main():
     chs = arr(d.get("changes"))
     dcs = sorted(arr(d.get("docs")), key=lambda x: x.get("name", ""))
     docs = {x["id"]: x for x in dcs}
+    sts = sorted(arr(d.get("stages")), key=lambda x: int(str(x.get("stage", "S0"))[1:] or 0))
+    LIB.update({x.get("stage"): x for x in sts})
+    AGENT["text"] = next((x.get("text") or "" for x in arr(d.get("mdfiles")) if x.get("id") == "agent"), "")
     templates = {t["id"]: t for t in tps}
     skills_by_name = {s.get("name"): s for s in sks}
 
@@ -168,7 +222,7 @@ def main():
     for h in hs:
         sl = h_sl[h.get("id")]
         base = os.path.join(repo, "harnesses", sl)
-        flow = arr(h.get("flow"))
+        flow = [resolve(f, LIB) for f in arr(h.get("flow"))]
         my_err = sorted([e for e in ers if e.get("hid") == h.get("id")], key=lambda e: e.get("at", ""), reverse=True)
         open_err = sum(1 for e in my_err if e.get("status") != "해결")
         used_sk = sorted({k.get("name") for f in flow for k in arr(f.get("skills"))})
@@ -187,6 +241,7 @@ def main():
             body += "(없음)\n"
         write(os.path.join(base, "README.md"), body)
         write(os.path.join(base, "harness.json"), json.dumps(h, ensure_ascii=False, indent=2) + "\n")
+        write(os.path.join(base, "harness.md"), harness_md(h, templates))
         h_rows.append((h.get('name'), sl, f" | {cell(h.get('status'))} | {' → '.join(f.get('stage') for f in flow) or '—'} | {len(used_sk)} | {open_err} |"))
 
     # 스킬
@@ -199,7 +254,7 @@ def main():
                             ignore=shutil.ignore_patterns(".*", "__pycache__", "README.md"))
         using = []
         for h in hs:
-            st = [f.get("stage") for f in arr(h.get("flow")) if any(k.get("name") == s.get("name") for k in arr(f.get("skills")))]
+            st = [f.get("stage") for f in (resolve(z, LIB) for z in arr(h.get("flow"))) if any(k.get("name") == s.get("name") for k in arr(f.get("skills")))]
             if st:
                 using.append(link(h.get("name"), f"../../harnesses/{h_sl[h.get('id')]}/") + f" ({', '.join(st)})")
         orig = "[SKILL.md](SKILL.md)" if s.get("name") in acc_src else "계정 원본 없음"
@@ -238,7 +293,15 @@ def main():
         r = [f"| {link(n, sl + '/')}{tail}" for n, sl, tail in rows] or [empty(head)]
         write(os.path.join(repo, folder, "README.md"), "\n".join([f"# {title}", "", f"[← 처음으로](../)", "", head, sep] + r) + "\n")
 
-    write(os.path.join(repo, "data", "export.json"), json.dumps({k: d.get(k, []) for k in ["harnesses", "skills", "templates", "docs", "errors"]}, ensure_ascii=False, indent=2) + "\n")
+    # MD 파일 (관리실 MD 탭 = 하네스 원본 md를 모아두는 폴더). 내용을 그대로 쓴다
+    for x in arr(d.get("mdfiles")):
+        nm = re.sub(r'[\\/:*?"<>|]', "_", x.get("name") or (x.get("id", "md") + ".md"))
+        write(os.path.join(repo, "md", nm), x.get("text") or "")
+
+    # 단계 라이브러리
+    st_rows = [f"| {cell(x.get('stage'))} | {cell(x.get('name'))} | `{cell(x.get('out'))}` | `{cell(x.get('check'))}` | {cell(', '.join(k.get('name', '') for k in arr(x.get('skills'))))} |" for x in sts]
+    write(os.path.join(repo, "stages", "README.md"), "# 단계 라이브러리\n\n하네스의 각 단계는 여기 값을 기본으로 쓰고, 하네스에서 바꾼 칸만 따로 저장한다.\n\n| 단계 | 이름 | 산출물 | 검증 명령 | 스킬 |\n|---|---|---|---|---|\n" + "\n".join(st_rows) + "\n")
+    write(os.path.join(repo, "data", "export.json"), json.dumps({k: d.get(k, []) for k in ["harnesses", "stages", "skills", "templates", "docs", "errors"]}, ensure_ascii=False, indent=2) + "\n")
 
     readme = ["# PR-harness", "", "pro_review 관리실의 하네스·스킬·프롬프트를 `/shc-harness 저장해줘`로 내보낸 저장소.", "직접 고치지 말고 관리실에서 고친 뒤 다시 저장한다.", ""]
     if synced_at:
@@ -246,7 +309,7 @@ def main():
     for folder, (title, head, sep, rows) in tables.items():
         r = [f"| {link(n, folder + '/' + sl + '/')}{tail}" for n, sl, tail in rows] or [empty(head)]
         readme += [f"## [{title}]({folder}/)", "", head, sep] + r + [""]
-    readme += ["## 폴더", "", "- `harnesses/이름/` README.md 주입 문구·오류 기록, harness.json", "- `skills/이름/` README.md 설명·통과 조건, SKILL.md 계정 원본",
+    readme += ["## 폴더", "", "- `harnesses/이름/` README.md 주입 문구·오류 기록, harness.md(가져오기용 원본), harness.json", "- `skills/이름/` README.md 설명·통과 조건, SKILL.md 계정 원본",
                "- `prompts/이름/` README.md 규칙 내용", "- `docs/이름/` README.md PRD(목표·핵심기능·제외사항)", "- `data/export.json` 관리실 전체 백업, `CHANGELOG.md` 동기화 이력", ""]
     write(os.path.join(repo, "README.md"), "\n".join(readme))
     acc = [n for n in acc_src if n in skill_id]

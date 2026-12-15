@@ -202,8 +202,8 @@ def check_metrics(root, recompute, timeout=900):
         return probs, notes
     # 다시 계산해서 같은지 본다
     p = os.path.join(root, METRICS)
-    bak = p + ".bak"
-    shutil.copyfile(p, bak)
+    with open(p, "rb") as fp:  # 백업은 메모리에 (삭제가 막힌 폴더에서도 동작)
+        bak = fp.read()
     try:
         r = subprocess.run(m["produced_by"], shell=True, cwd=root, capture_output=True, text=True, timeout=timeout)
         if r.returncode != 0:
@@ -219,8 +219,8 @@ def check_metrics(root, recompute, timeout=900):
                 notes.append(f"{metric} 재계산 일치: {v2}")
     finally:
         if probs:
-            shutil.copyfile(bak, p)
-        os.remove(bak)
+            with open(p, "wb") as fp:
+                fp.write(bak)
     if probs:
         return probs, notes
     hib = bool((ev or {}).get("higher_is_better", True))
@@ -275,7 +275,8 @@ SPEC = {
            "auto": ["data/raw 파일이 모두 카탈로그·프로파일에 있음", "프로파일 행 수 = 실제 행 수", "키 중복 0"],
            "judge": ["기간·조인 매칭률이 분석에 충분한지"]},
     "S3": {"name": "데이터 품질", "out": "pip_result/S3/quality_report.md",
-           "need": [("pip_result/S3/cleaning.json", '정제 결과 {"produced_by": "python3 -m src.data.clean", "before": {"data/raw/a.csv": 891}, "rows": {"data/interim/clean.csv": 880}}')],
+           "need": [("pip_result/S3/schema.json", '컬럼 규칙 {"files": ["data/interim/clean.csv"], "columns": {"Age": {"type": "number", "max_null": 0.3}}}'),
+                    ("pip_result/S3/cleaning.json", '정제 결과 {"produced_by": "python3 -m src.data.clean", "before": {"data/raw/a.csv": 891}, "rows": {"data/interim/clean.csv": 880}}')],
            "opt": [("pip_result/S3/eda.md", "EDA (발견 → 피처 후보)")],
            "auto": ["품질 리포트에 결측·정제 규칙", "정제 결과 행 수 = 실제 행 수", "produced_by 재실행 시 같은 행 수"],
            "judge": ["EDA 발견이 S5 피처로 이어졌는지"]},
@@ -317,6 +318,11 @@ SPEC = {
             "opt": [("pip_result/S10/decisions.md", "결정 로그 (언제·무엇을·왜)")],
             "auto": ["S1 목표 대비 실제 지표가 숫자로", "다음 액션에 기한(날짜)"],
             "judge": ["다음 액션 담당이 정해졌는지"]},
+    "S11": {"name": "보고서 작성", "out": "pip_result/S11/report.html",
+            "need": [],
+            "opt": [],
+            "auto": ["python3 scripts/make_report.py로 생성", "S0과 결과가 있는 단계마다 절이 있음", "절마다 한 일·결과·산출물·확인할 점", "요약 숫자 = metrics.json"],
+            "judge": ["요약과 결론이 S1 목표에 답하는지"]},
 }
 DEFAULT_OUT = {k: v["out"] for k, v in SPEC.items()}
 SPOT = "직접 확인할 3곳: S3 정제 후 행 수 · S6 최종 run 재현 · S8 예측 일치율"
@@ -641,6 +647,28 @@ def stage_cli(stage, root, out):
             probs.append(f"드리프트 기준 파일이 없어요: {dr.get('reference')} (S5 분포를 기준으로)")
         if not _lines(_text(root, "pip_result/S9/alert_test.log")):
             probs.append("pip_result/S9/alert_test.log가 없거나 비어 있어요 (테스트 알림을 실제로 보내요)")
+
+    elif stage == "S11":
+        t = _text(root, out)
+        if t is None:
+            probs.append(f"{out} 없음 (python3 scripts/make_report.py로 만들어요)")
+        else:
+            if "make_report.py" not in t:
+                probs.append("보고서가 make_report.py로 만든 것이 아니에요 (형식이 단계마다 같아야 해요)")
+            want = ["S0"] + [s for s in SPEC if s != "S11" and os.path.isdir(os.path.join(root, RES, s))
+                             and [f for f in os.listdir(os.path.join(root, RES, s)) if not f.startswith(".")]]
+            parts = re.split(r"<h2 id=", t)
+            heads = {p.split('"')[1]: p for p in parts[1:]}
+            for s in want:
+                if s not in heads:
+                    probs.append(f"보고서에 {s} 절이 없어요")
+                else:
+                    miss = [k for k in ("한 일", "결과", "산출물", "확인할 점") if f"<b>{k}</b>" not in heads[s]]
+                    if miss:
+                        probs.append(f"{s} 절에 {', '.join(miss)} 항목이 없어요")
+            if _has_number(t, root) is False:
+                probs.append("보고서 요약 숫자가 metrics.json의 model 값과 맞지 않아요")
+            notes.append(f"보고서 절 {len(want)}개 · '확인 안 됨' {t.count('확인 안 됨')}곳")
 
     elif stage == "S10":
         probs, t = _need_doc(root, out, [["목표"], ["다음", "개선", "액션"]])

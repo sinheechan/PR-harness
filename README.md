@@ -3,14 +3,14 @@
 pro_review 관리실의 하네스·스킬·프롬프트를 `/shc-harness 저장해줘`로 내보낸 저장소.
 직접 고치지 말고 관리실에서 고친 뒤 다시 저장한다.
 
-마지막 동기화: 2026-12-11 17:50
+마지막 동기화: 2026-12-15 13:58
 
 ## [하네스](harnesses/)
 
 | 이름 | 상태 | 작업 플로우 | 스킬 | 열린 오류 |
 |---|---|---|---|---|
 | [ML 프로젝트](harnesses/ML-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/) | 초안 | S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11 | 6 | 0 |
-| [타이타닉_생존자예측](harnesses/%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89_%EC%83%9D%EC%A1%B4%EC%9E%90%EC%98%88%EC%B8%A1/) | 사용 중 | S1 → S3 → S4 → S5 → S6 → S7 → S11 | 5 | 2 |
+| [타이타닉_생존자예측](harnesses/%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89_%EC%83%9D%EC%A1%B4%EC%9E%90%EC%98%88%EC%B8%A1/) | 사용 중 | S1 → S3 → S4 → S5 → S6 → S7 → S11 | 5 | 0 |
 
 ## [스킬](skills/)
 
@@ -18,6 +18,7 @@ pro_review 관리실의 하네스·스킬·프롬프트를 `/shc-harness 저장�
 |---|---|---|---|
 | [pr-eval-design](skills/pr-eval-design/) | 수정 중 | 있음 | 2 |
 | [pr-model-report](skills/pr-model-report/) | 수정 중 | 있음 | 2 |
+| [shc-agent-reach](skills/shc-agent-reach/) | 사용 중 | 없음 | 0 |
 | [shc-deep-research](skills/shc-deep-research/) | 사용 중 | 없음 | 2 |
 | [shc-design-demo](skills/shc-design-demo/) | 사용 중 | 없음 | 1 |
 | [shc-harness](skills/shc-harness/) | 사용 중 | 없음 | 0 |
@@ -42,7 +43,7 @@ pro_review 관리실의 하네스·스킬·프롬프트를 `/shc-harness 저장�
 
 ## 폴더
 
-- `harnesses/이름/` README.md 주입 문구·오류 기록, harness.json
+- `harnesses/이름/` README.md 주입 문구·오류 기록, harness.md(가져오기용 원본), harness.json
 - `skills/이름/` README.md 설명·통과 조건, SKILL.md 계정 원본
 - `prompts/이름/` README.md 규칙 내용
 - `docs/이름/` README.md PRD(목표·핵심기능·제외사항)

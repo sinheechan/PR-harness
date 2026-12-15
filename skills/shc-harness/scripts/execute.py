@@ -194,6 +194,11 @@ def main():
         st[target] = {"state": "running", "start": now()}
         save(st_path, st)
         print(f"Phase {target}: {by_n[target]['name']} 시작")
+        ag = os.path.join(root, plan.get("agent_md") or "Agent.md")
+        if os.path.isfile(ag):  # 최상위 규칙: Phase마다 다시 읽힌다
+            with open(ag, encoding="utf-8", errors="replace") as fp:
+                txt = fp.read()
+            print(f"\n[최상위 규칙 {os.path.basename(ag)} — 하네스 규칙보다 우선]\n" + txt[:3000] + ("\n…(잘림)" if len(txt) > 3000 else ""))
         return
 
     targets = list(by_n) if target == "all" else [target]
